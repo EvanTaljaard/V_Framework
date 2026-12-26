@@ -9,6 +9,10 @@
 #include "HookUtils.h"
 #include "log.h"
 
+#include <atomic>
+#include <thread>
+#include "../outfit/OutfitRegistry.h"
+
 namespace
 {
     static constexpr std::uint8_t kOriginalBytes[2] = { 0x74, 0x10 };
@@ -31,7 +35,7 @@ namespace
     }
 }
 
-bool Install_TornadoDualPatch()
+static bool ApplyPatch()
 {
     if (g_Applied)
         return true;
@@ -64,7 +68,7 @@ bool Install_TornadoDualPatch()
     return true;
 }
 
-void Uninstall_TornadoDualPatch()
+static void RemovePatch()
 {
     if (!g_Applied)
         return;
@@ -82,4 +86,41 @@ void Uninstall_TornadoDualPatch()
         }
     }
     g_Applied = false;
+}
+
+static std::atomic<bool> g_Run{ false };
+
+static bool ShouldDualWield()
+{
+    /*
+    const std::uint8_t player = outfit::ReadLivePlayerType();
+    if (player != outfit::kPlayerType_Ocelot)
+        return false;   // add Snake etc. here later
+*/
+    const outfit::OutfitEntry* entry = nullptr;
+    return outfit::TryGetOutfitByPartsType(outfit::ReadLivePartsType(), &entry)
+        && entry
+        && std::strncmp(entry->key, "LaraCroft:", 10) == 0;
+}
+
+bool Install_TornadoDualPatch()
+{
+    if (g_Run.exchange(true))
+        return true;
+
+    std::thread([] {
+        while (g_Run)
+        {
+            if (ShouldDualWield()) ApplyPatch();
+            else                   RemovePatch();
+            Sleep(250);
+        }
+    }).detach();
+    return true;
+}
+
+void Uninstall_TornadoDualPatch()
+{
+    g_Run = false;
+    RemovePatch();
 }
