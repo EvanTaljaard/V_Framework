@@ -5117,7 +5117,7 @@ void RegisterBuiltInFeatureModules()
             FeatureModuleRegistry::Instance().Register(&s_AnnounceLogModule);
             FeatureModuleRegistry::Instance().Register(&s_IdroidLinesModule);
             FeatureModuleRegistry::Instance().Register(&s_UavRouteHandlesModule);
-         //   FeatureModuleRegistry::Instance().Register(&s_TornadoDualPatchModule); Comment out this, 
+            FeatureModuleRegistry::Instance().Register(&s_TornadoDualPatchModule);// Comment out this, commented back to verify 
             FeatureModuleRegistry::Instance().Register(&s_IsWeaponNoUseInPlaceActionModule);
             FeatureModuleRegistry::Instance().Register(&s_ChargeShotModule);
             FeatureModuleRegistry::Instance().Register(&s_CallComradeCommandModule);
