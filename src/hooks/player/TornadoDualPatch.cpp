@@ -92,11 +92,9 @@ static std::atomic<bool> g_Run{ false };
 
 static bool ShouldDualWield()
 {
-    /*
-    const std::uint8_t player = outfit::ReadLivePlayerType();
-    if (player != outfit::kPlayerType_Ocelot)
-        return false;   // add Snake etc. here later
-*/
+    if (outfit::ReadLivePlayerType() == outfit::kPlayerType_Ocelot)
+        return true;    // Ocelot always keeps his Tornados
+
     const outfit::OutfitEntry* entry = nullptr;
     return outfit::TryGetOutfitByPartsType(outfit::ReadLivePartsType(), &entry)
         && entry
