@@ -109,16 +109,28 @@ bool Install_TornadoDualPatch()
         return true;
 
     std::thread([] {
+        unsigned last = 0xFFFFFFFF;
         while (g_Run)
         {
-            if (ShouldDualWield()) ApplyPatch();
-            else                   RemovePatch();
+            const unsigned player = outfit::ReadLivePlayerType();
+            const unsigned parts  = outfit::ReadLivePartsType();
+            const bool on = ShouldDualWield();
+
+            const unsigned now = (player << 16) | (parts << 8) | (on ? 1u : 0u);
+            if (now != last)
+            {
+                LogWarn("TornadoDual: player=%u parts=%u on=%d", player, parts, on ? 1 : 0);
+                last = now;
+            }
+
+            if (on) ApplyPatch();
+            else    RemovePatch();
             Sleep(250);
         }
     }).detach();
+
     return true;
 }
-
 void Uninstall_TornadoDualPatch()
 {
     g_Run = false;
